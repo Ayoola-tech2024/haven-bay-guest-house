@@ -35,6 +35,7 @@ export default function LoginPage() {
       }
 
       window.localStorage.setItem("haven_bay_auth_v1", JSON.stringify(data.user));
+      setLoading(false);
       router.push(data.user.role === "owner" ? "/owner" : "/reception");
     } catch {
       setError("Network error. Please try again.");
