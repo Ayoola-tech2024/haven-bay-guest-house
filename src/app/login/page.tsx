@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Lock, ArrowLeft, AlertCircle } from "lucide-react";
-import { authenticate, HOTEL_INFO } from "@/lib/store";
+import { Lock, ArrowLeft, AlertCircle, Building2 } from "lucide-react";
+import { HOTEL_INFO } from "@/lib/store";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -43,76 +43,83 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col items-center justify-center px-4 py-12">
-      <div className="w-full rounded-2xl border border-[#183a28] bg-[#0c1f15]/95 p-6 shadow-2xl sm:p-8 animate-fade-in">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-            <Lock className="h-5 w-5" />
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#faf9f6] px-4 py-12">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg animate-fade-in">
+        <div className="bg-slate-900 px-8 py-7 text-center text-white">
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-amber-400">
+            <Building2 className="h-5 w-5" />
           </div>
-          <h1 className="text-2xl font-extrabold text-white">
-            Haven Bay <span className="text-emerald-400">Guest House</span>
+          <h1 className="text-xl font-bold tracking-tight">
+            {HOTEL_INFO.name}
           </h1>
-          <p className="mt-1 text-sm text-emerald-100/65">Staff Portal</p>
+          <p className="mt-1 text-xs font-medium uppercase tracking-widest text-slate-400">
+            Management &amp; Staff Portal
+          </p>
         </div>
 
-        {error && (
-          <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-200">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
-            <span>{error}</span>
+        <div className="p-7 sm:p-8">
+          {error && (
+            <div className="mb-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                Email Address
+              </label>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@havenbay.com"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                Password
+              </label>
+              <input
+                type="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
+            >
+              <Lock className="h-4 w-4 text-amber-400" />
+              {loading ? "Signing in..." : "Sign In"}
+            </button>
+          </form>
+
+          <div className="mt-6 border-t border-slate-100 pt-5 text-center">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 transition hover:text-slate-900"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Guest Website
+            </Link>
           </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-emerald-100/80">
-              Email
-            </label>
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full rounded-xl border border-[#183a28] bg-[#050f0a] px-3.5 py-2.5 text-sm text-white placeholder-emerald-100/35 outline-none transition focus:border-emerald-400"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-emerald-100/80">
-              Password
-            </label>
-            <input
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full rounded-xl border border-[#183a28] bg-[#050f0a] px-3.5 py-2.5 text-sm text-white placeholder-emerald-100/35 outline-none transition focus:border-emerald-400"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-xl bg-lime-500 px-5 py-3 text-sm font-bold text-emerald-950 shadow-lg shadow-lime-500/20 transition hover:bg-lime-400 disabled:opacity-60"
-          >
-            {loading ? "Signing in..." : "Sign In"}
-          </button>
-        </form>
-
-        <div className="mt-6 text-center">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300/80 transition hover:text-emerald-200"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Guest Page
-          </Link>
         </div>
       </div>
-      <p className="mt-4 text-xs text-emerald-100/40">{HOTEL_INFO.name}</p>
+      <p className="mt-5 text-[11px] text-slate-500">
+        Authorized staff only · {HOTEL_INFO.address}
+      </p>
     </main>
   );
 }

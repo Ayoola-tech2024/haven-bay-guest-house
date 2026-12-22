@@ -1,29 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --bg-deep: #07130d;
-  --bg-card: #0c1f15;
-  --bg-input: #050f0a;
-  --border-subtle: #183a28;
-  --accent: #4ade80;
-  --accent-strong: #65d918;
-  --text-main: #f0fdf4;
-  --text-muted: #9eb8a8;
+  --bg-canvas: #faf9f6;
+  --bg-surface: #ffffff;
+  --bg-muted: #f3f4f6;
+  --border-subtle: #e5e7eb;
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --brand-navy: #0f172a;
+  --brand-gold: #b45309;
+  --brand-gold-soft: #fef3c7;
 }
 
 html,
 body {
-  background-color: var(--bg-deep);
-  color: var(--text-main);
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   min-height: 100vh;
-}
-
-body {
-  background-image:
-    radial-gradient(circle at 15% 10%, rgba(34, 197, 94, 0.14), transparent 40%),
-    radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.12), transparent 40%);
-  background-attachment: fixed;
 }
 
 @keyframes fadeIn {

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   Search,
   LogOut,
@@ -16,6 +17,7 @@ import {
   Star,
   TrendingUp,
   Wallet,
+  Building2,
 } from "lucide-react";
 import {
   AppState,
@@ -24,8 +26,6 @@ import {
   RoomCategory,
   StaffRole,
   ROOMS,
-  loadState,
-  saveState,
   getStoredUser,
   logoutUser,
   formatNaira,
@@ -88,17 +88,11 @@ export default function StaffDashboard({ role }: Props) {
       .finally(() => setMounted(true));
   }, [role, router]);
 
-  function updateState(next: AppState) {
-    setState(next);
-    saveState(next);
-  }
-
   function handleLogout() {
     logoutUser();
     router.push("/login");
   }
 
-  // Map active (still checked in) bookings by roomId
   const activeByRoom = useMemo(() => {
     const map = new Map<string, Booking>();
     for (const b of state.bookings) {
@@ -239,36 +233,51 @@ export default function StaffDashboard({ role }: Props) {
 
   if (!mounted) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-emerald-200/70">
-        Loading portal...
+      <div className="flex min-h-screen items-center justify-center bg-[#faf9f6] text-sm text-slate-500">
+        Loading workspace...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen pb-12">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#183a28] bg-[#07130d]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3.5">
-          <div>
-            <h1 className="text-lg font-extrabold text-white sm:text-xl">
-              Haven Bay <span className="text-emerald-400">Guest House</span>
-            </h1>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-emerald-300/80">
-              {role === "owner" ? "Owner Dashboard" : "Receptionist Portal"}
-            </p>
+    <div className="min-h-screen bg-[#faf9f6] pb-14 text-slate-900">
+      {/* Corporate Header */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-amber-400"
+            >
+              <Building2 className="h-5 w-5" />
+            </Link>
+            <div>
+              <h1 className="text-sm font-bold leading-none text-slate-900 sm:text-base">
+                Haven Bay Guest House
+              </h1>
+              <div className="mt-1 flex items-center gap-2">
+                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-700">
+                  {role === "owner" ? "Owner Dashboard" : "Receptionist Portal"}
+                </span>
+                <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Live
+                </span>
+              </div>
+            </div>
           </div>
+
           <button
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#183a28] bg-[#0c1f15] px-3 py-2 text-xs font-semibold text-emerald-100 transition hover:border-red-500/40 hover:text-red-300"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
           >
             <LogOut className="h-3.5 w-3.5" />
-            Logout
+            Sign Out
           </button>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="mx-auto flex max-w-5xl gap-2 overflow-x-auto px-4 pb-3">
+        {/* Clean Underline Tabs */}
+        <div className="mx-auto flex max-w-6xl gap-6 overflow-x-auto px-4 sm:px-6">
           {(
             [
               { id: "rooms", label: "Rooms", icon: BedDouble },
@@ -282,13 +291,13 @@ export default function StaffDashboard({ role }: Props) {
               <button
                 key={id}
                 onClick={() => setTab(id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                className={`inline-flex shrink-0 items-center gap-2 border-b-2 py-3 text-xs font-semibold transition ${
                   active
-                    ? "bg-lime-500 text-emerald-950 shadow shadow-lime-500/20"
-                    : "border border-[#183a28] bg-[#0c1f15] text-emerald-100/80 hover:border-emerald-500/40"
+                    ? "border-slate-900 text-slate-900"
+                    : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className={`h-4 w-4 ${active ? "text-amber-600" : ""}`} />
                 {label}
               </button>
             );
@@ -296,43 +305,47 @@ export default function StaffDashboard({ role }: Props) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 pt-6">
-        {/* Owner KPI Overview */}
+      <main className="mx-auto max-w-6xl space-y-6 px-4 pt-6 sm:px-6">
+        {/* Owner Executive KPIs */}
         {role === "owner" && (
-          <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 animate-fade-in">
-            <div className="rounded-2xl border border-[#183a28] bg-[#0c1f15]/90 p-4">
-              <div className="flex items-center justify-between text-xs text-emerald-100/65">
+          <section className="grid grid-cols-2 gap-4 lg:grid-cols-4 animate-fade-in">
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
                 <span>Total Revenue</span>
-                <TrendingUp className="h-4 w-4 text-lime-400" />
+                <TrendingUp className="h-4 w-4 text-emerald-600" />
               </div>
-              <p className="mt-2 font-mono text-xl font-bold text-white">
+              <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
                 {formatNaira(kpis.totalRevenue)}
               </p>
             </div>
-            <div className="rounded-2xl border border-[#183a28] bg-[#0c1f15]/90 p-4">
-              <div className="flex items-center justify-between text-xs text-emerald-100/65">
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
                 <span>Occupancy</span>
-                <BedDouble className="h-4 w-4 text-emerald-400" />
+                <BedDouble className="h-4 w-4 text-slate-700" />
               </div>
-              <p className="mt-2 font-mono text-xl font-bold text-white">
-                {kpis.occupiedCount} / {ROOMS.length}
+              <p className="mt-2 font-mono text-2xl font-bold text-slate-900">
+                {kpis.occupiedCount}
+                <span className="text-sm font-medium text-slate-400">
+                  {" "}
+                  / {ROOMS.length}
+                </span>
               </p>
             </div>
-            <div className="rounded-2xl border border-[#183a28] bg-[#0c1f15]/90 p-4">
-              <div className="flex items-center justify-between text-xs text-emerald-100/65">
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
                 <span>Pending Expenses</span>
-                <Receipt className="h-4 w-4 text-amber-400" />
+                <Receipt className="h-4 w-4 text-amber-600" />
               </div>
-              <p className="mt-2 font-mono text-xl font-bold text-amber-300">
+              <p className="mt-2 font-mono text-2xl font-bold text-amber-700">
                 {formatNaira(kpis.pendingExpenses)}
               </p>
             </div>
-            <div className="rounded-2xl border border-[#183a28] bg-[#0c1f15]/90 p-4">
-              <div className="flex items-center justify-between text-xs text-emerald-100/65">
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
                 <span>Net Balance</span>
-                <Wallet className="h-4 w-4 text-emerald-400" />
+                <Wallet className="h-4 w-4 text-slate-900" />
               </div>
-              <p className="mt-2 font-mono text-xl font-bold text-lime-400">
+              <p className="mt-2 font-mono text-2xl font-bold text-emerald-700">
                 {formatNaira(kpis.netBalance)}
               </p>
             </div>
@@ -343,20 +356,24 @@ export default function StaffDashboard({ role }: Props) {
         {tab === "rooms" && (
           <section className="space-y-4 animate-fade-in">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <h2 className="text-xl font-bold text-white">Rooms</h2>
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">Room Inventory</h2>
+                <p className="text-xs text-slate-500">
+                  Showing {filteredRooms.length} of {ROOMS.length} rooms
+                </p>
+              </div>
               <div className="relative w-full sm:w-72">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-100/40" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search room, category or guest"
-                  className="w-full rounded-xl border border-[#183a28] bg-[#050f0a] py-2 pl-9 pr-3 text-sm text-white placeholder-emerald-100/40 outline-none focus:border-emerald-400"
+                  className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-slate-900"
                 />
               </div>
             </div>
 
-            {/* Category filter pills */}
             <div className="flex flex-wrap gap-2">
               {(["All", "Short Let", "Standard", "Premium"] as const).map((cat) => {
                 const count =
@@ -370,8 +387,8 @@ export default function StaffDashboard({ role }: Props) {
                     onClick={() => setCategoryFilter(cat)}
                     className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                       active
-                        ? "bg-lime-500 text-emerald-950"
-                        : "border border-[#183a28] bg-[#0c1f15] text-emerald-100/80 hover:border-emerald-500/40"
+                        ? "bg-slate-900 text-white"
+                        : "border border-slate-200 bg-white text-slate-600 hover:border-slate-400"
                     }`}
                   >
                     {cat} ({count})
@@ -380,82 +397,90 @@ export default function StaffDashboard({ role }: Props) {
               })}
             </div>
 
-            <p className="text-xs text-emerald-100/55">
-              Showing {filteredRooms.length} of {ROOMS.length} rooms
-            </p>
-
-            {/* Room cards */}
-            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filteredRooms.map((room) => {
                 const active = activeByRoom.get(room.id);
                 return (
                   <div
                     key={room.id}
-                    className={`flex flex-col justify-between rounded-2xl border p-4 shadow-lg transition ${
-                      active
-                        ? "border-red-500/50 bg-[#170f10]/90"
-                        : "border-[#183a28] bg-[#0c1f15]/90"
+                    className={`flex flex-col justify-between overflow-hidden rounded-xl border bg-white shadow-xs transition hover:shadow-sm ${
+                      active ? "border-rose-200" : "border-slate-200"
                     }`}
                   >
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h3 className="text-lg font-bold text-white">{room.name}</h3>
-                          <p className="text-[11px] font-medium uppercase tracking-wide text-emerald-100/60">
-                            Room {room.number} · {room.category} · {formatNaira(room.rate)}
-                          </p>
+                    <div
+                      className={`h-1 w-full ${
+                        active ? "bg-rose-500" : "bg-emerald-500"
+                      }`}
+                    />
+                    <div className="flex flex-1 flex-col justify-between p-5">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <h3 className="text-base font-bold text-slate-900">
+                              {room.name}
+                            </h3>
+                            <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                              Room {room.number} · {room.category}
+                            </p>
+                          </div>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                              active
+                                ? "bg-rose-50 text-rose-700"
+                                : "bg-emerald-50 text-emerald-700"
+                            }`}
+                          >
+                            {active ? "Occupied" : "Available"}
+                          </span>
                         </div>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                            active
-                              ? "bg-red-500/20 text-red-300"
-                              : "bg-emerald-500/20 text-emerald-300"
-                          }`}
-                        >
-                          {active ? "Occupied" : "Available"}
-                        </span>
+
+                        <p className="mt-2 font-mono text-sm font-bold text-slate-900">
+                          {formatNaira(room.rate)}
+                        </p>
+
+                        {active && (
+                          <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs">
+                            <p className="font-semibold text-slate-900">
+                              {active.guestName}
+                            </p>
+                            <p className="mt-0.5 text-slate-600">
+                              {active.phone} · {active.guests} guest(s)
+                            </p>
+                            <p className="mt-0.5 text-slate-500">
+                              In: {formatDateTime(active.checkInAt)}
+                            </p>
+                          </div>
+                        )}
                       </div>
 
-                      {active && (
-                        <div className="mt-3 rounded-xl border border-red-500/20 bg-black/25 p-3 text-xs">
-                          <p className="font-bold text-white">{active.guestName}</p>
-                          <p className="mt-0.5 text-emerald-100/70">
-                            {active.phone} · {active.guests} guest(s)
-                          </p>
-                          <p className="mt-0.5 text-emerald-100/50">
-                            In: {formatDateTime(active.checkInAt)}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="mt-4 flex gap-2">
-                      {active ? (
-                        <>
-                          <a
-                            href={buildReceiptUrl(active, false)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#183a28] bg-[#07130d] px-3 py-2 text-xs font-semibold text-white transition hover:border-emerald-500/50"
-                          >
-                            <FileText className="h-3.5 w-3.5" />
-                            Receipt
-                          </a>
+                      <div className="mt-4 flex gap-2">
+                        {active ? (
+                          <>
+                            <a
+                              href={buildReceiptUrl(active, false)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                            >
+                              <FileText className="h-3.5 w-3.5" />
+                              Receipt
+                            </a>
+                            <button
+                              onClick={() => setCheckOutBooking(active)}
+                              className="flex-1 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
+                            >
+                              Check Out
+                            </button>
+                          </>
+                        ) : (
                           <button
-                            onClick={() => setCheckOutBooking(active)}
-                            className="flex-1 rounded-xl bg-lime-500 px-3 py-2 text-xs font-bold text-emerald-950 transition hover:bg-lime-400"
+                            onClick={() => openCheckIn(room)}
+                            className="w-full rounded-lg bg-slate-900 px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800"
                           >
-                            Check Out
+                            Check In Guest
                           </button>
-                        </>
-                      ) : (
-                        <button
-                          onClick={() => openCheckIn(room)}
-                          className="w-full rounded-xl border border-[#183a28] bg-[#07130d] px-3 py-2.5 text-xs font-bold text-white transition hover:border-lime-400 hover:bg-lime-500 hover:text-emerald-950"
-                        >
-                          Check In Guest
-                        </button>
-                      )}
+                        )}
+                      </div>
                     </div>
                   </div>
                 );
@@ -467,67 +492,65 @@ export default function StaffDashboard({ role }: Props) {
         {/* CUSTOMERS TAB */}
         {tab === "customers" && (
           <section className="space-y-4 animate-fade-in">
-            <h2 className="text-xl font-bold text-white">All Customers</h2>
-            <div className="overflow-x-auto rounded-2xl border border-[#183a28] bg-[#0c1f15]/90">
-              <table className="w-full min-w-[760px] text-left text-xs">
-                <thead className="border-b border-[#183a28] bg-[#07130d]/70 uppercase tracking-wide text-emerald-100/60">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">Guest Directory</h2>
+              <p className="text-xs text-slate-500">
+                Complete history of checked-in and past guests.
+              </p>
+            </div>
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
+              <table className="w-full min-w-[780px] text-left text-xs">
+                <thead className="border-b border-slate-200 bg-slate-50 uppercase tracking-wide text-slate-500">
                   <tr>
-                    <th className="px-4 py-3">Name</th>
-                    <th className="px-4 py-3">Phone</th>
-                    <th className="px-4 py-3">Room</th>
-                    <th className="px-4 py-3">Guests</th>
-                    <th className="px-4 py-3">Price</th>
-                    <th className="px-4 py-3">Check-In</th>
-                    <th className="px-4 py-3">Check-Out</th>
-                    <th className="px-4 py-3 text-right">Actions</th>
+                    <th className="px-4 py-3 font-semibold">Guest Name</th>
+                    <th className="px-4 py-3 font-semibold">Phone</th>
+                    <th className="px-4 py-3 font-semibold">Room</th>
+                    <th className="px-4 py-3 font-semibold">Guests</th>
+                    <th className="px-4 py-3 font-semibold">Amount</th>
+                    <th className="px-4 py-3 font-semibold">Check-In</th>
+                    <th className="px-4 py-3 font-semibold">Check-Out</th>
+                    <th className="px-4 py-3 text-right font-semibold">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#183a28]">
+                <tbody className="divide-y divide-slate-100">
                   {state.bookings.map((b) => (
-                    <tr key={b.id} className="hover:bg-white/[0.02]">
-                      <td className="px-4 py-3 font-semibold text-white">
+                    <tr key={b.id} className="hover:bg-slate-50/70">
+                      <td className="px-4 py-3.5 font-semibold text-slate-900">
                         {b.guestName}
                       </td>
-                      <td className="px-4 py-3 text-emerald-100/80">{b.phone}</td>
-                      <td className="px-4 py-3 text-emerald-100/80">{b.roomName}</td>
-                      <td className="px-4 py-3 text-emerald-100/80">{b.guests}</td>
-                      <td className="px-4 py-3 font-mono font-semibold text-lime-400">
+                      <td className="px-4 py-3.5 text-slate-600">{b.phone}</td>
+                      <td className="px-4 py-3.5 text-slate-700">{b.roomName}</td>
+                      <td className="px-4 py-3.5 text-slate-600">{b.guests}</td>
+                      <td className="px-4 py-3.5 font-mono font-semibold text-slate-900">
                         {formatNaira(b.amount)}
                       </td>
-                      <td className="px-4 py-3 text-emerald-100/70">
+                      <td className="px-4 py-3.5 text-slate-600">
                         {formatDateTime(b.checkInAt)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3.5">
                         {b.checkOutAt ? (
-                          <span className="text-emerald-100/70">
+                          <span className="text-slate-600">
                             {formatDateTime(b.checkOutAt)}
                           </span>
                         ) : (
-                          <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-semibold text-amber-300">
-                            Still in
+                          <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                            Checked in
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-4 py-3.5 text-right">
                         <a
                           href={buildReminderUrl(b)}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#183a28] bg-[#07130d] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:border-emerald-400"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50"
                         >
-                          <MessageCircle className="h-3 w-3 text-emerald-400" />
-                          Remind
+                          <MessageCircle className="h-3 w-3 text-emerald-600" />
+                          WhatsApp
                         </a>
                       </td>
                     </tr>
                   ))}
-                  {state.bookings.length === 0 && (
-                    <tr>
-                      <td colSpan={8} className="px-4 py-8 text-center text-emerald-100/50">
-                        No guest records yet.
-                      </td>
-                    </tr>
-                  )}
                 </tbody>
               </table>
             </div>
@@ -537,20 +560,27 @@ export default function StaffDashboard({ role }: Props) {
         {/* EXPENSES TAB */}
         {tab === "expenses" && (
           <section className="space-y-5 animate-fade-in">
-            <h2 className="text-xl font-bold text-white">Expense Requests</h2>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                Expenses &amp; Approvals
+              </h2>
+              <p className="text-xs text-slate-500">
+                Submit operational expenses and track approval status.
+              </p>
+            </div>
 
             <form
               onSubmit={handleAddExpense}
-              className="rounded-2xl border border-[#183a28] bg-[#0c1f15]/90 p-5"
+              className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
             >
-              <h3 className="text-sm font-bold text-white">
-                {role === "owner" ? "Record Expense" : "New Request"}
+              <h3 className="text-sm font-bold text-slate-900">
+                {role === "owner" ? "Record Expense" : "New Expense Request"}
               </h3>
               {expSuccess && (
-                <p className="mt-2 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-3 py-2 text-xs text-emerald-200">
+                <p className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
                   {role === "owner"
-                    ? "Expense recorded."
-                    : "Expense request submitted to Owner."}
+                    ? "Expense recorded successfully."
+                    : "Expense request submitted to the Owner for approval."}
                 </p>
               )}
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -560,7 +590,7 @@ export default function StaffDashboard({ role }: Props) {
                   value={expDesc}
                   onChange={(e) => setExpDesc(e.target.value)}
                   placeholder="e.g. Soap, toiletries, cleaning supplies..."
-                  className="sm:col-span-2 rounded-xl border border-[#183a28] bg-[#050f0a] px-3.5 py-2.5 text-sm text-white placeholder-emerald-100/35 outline-none focus:border-emerald-400"
+                  className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-slate-900"
                 />
                 <input
                   type="number"
@@ -569,76 +599,76 @@ export default function StaffDashboard({ role }: Props) {
                   value={expAmount}
                   onChange={(e) => setExpAmount(e.target.value)}
                   placeholder="Amount (₦)"
-                  className="rounded-xl border border-[#183a28] bg-[#050f0a] px-3.5 py-2.5 text-sm text-white placeholder-emerald-100/35 outline-none focus:border-emerald-400"
+                  className="rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-slate-900"
                 />
               </div>
               <button
                 type="submit"
-                className="mt-3 rounded-xl bg-lime-500 px-5 py-2.5 text-xs font-bold text-emerald-950 transition hover:bg-lime-400"
+                className="mt-3 rounded-lg bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800"
               >
                 Submit Request
               </button>
             </form>
 
-            <div className="overflow-x-auto rounded-2xl border border-[#183a28] bg-[#0c1f15]/90">
-              <table className="w-full min-w-[600px] text-left text-xs">
-                <thead className="border-b border-[#183a28] bg-[#07130d]/70 uppercase tracking-wide text-emerald-100/60">
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
+              <table className="w-full min-w-[620px] text-left text-xs">
+                <thead className="border-b border-slate-200 bg-slate-50 uppercase tracking-wide text-slate-500">
                   <tr>
-                    <th className="px-4 py-3">Description</th>
-                    <th className="px-4 py-3">Amount</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Date</th>
+                    <th className="px-4 py-3 font-semibold">Description</th>
+                    <th className="px-4 py-3 font-semibold">Amount</th>
+                    <th className="px-4 py-3 font-semibold">Status</th>
+                    <th className="px-4 py-3 font-semibold">Date</th>
                     {role === "owner" && (
-                      <th className="px-4 py-3 text-right">Decision</th>
+                      <th className="px-4 py-3 text-right font-semibold">Decision</th>
                     )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#183a28]">
+                <tbody className="divide-y divide-slate-100">
                   {state.expenses.map((ex) => (
-                    <tr key={ex.id}>
-                      <td className="px-4 py-3 font-semibold text-white">
+                    <tr key={ex.id} className="hover:bg-slate-50/70">
+                      <td className="px-4 py-3.5 font-semibold text-slate-900">
                         {ex.description}
                       </td>
-                      <td className="px-4 py-3 font-mono font-semibold text-lime-400">
+                      <td className="px-4 py-3.5 font-mono font-semibold text-slate-900">
                         {formatNaira(ex.amount)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3.5">
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
                             ex.status === "approved"
-                              ? "bg-emerald-500/20 text-emerald-300"
+                              ? "bg-emerald-50 text-emerald-700"
                               : ex.status === "rejected"
-                              ? "bg-red-500/20 text-red-300"
-                              : "bg-amber-500/20 text-amber-300"
+                              ? "bg-rose-50 text-rose-700"
+                              : "bg-amber-50 text-amber-800"
                           }`}
                         >
                           {ex.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-emerald-100/70">
+                      <td className="px-4 py-3.5 text-slate-600">
                         {formatDateTime(ex.createdAt)}
                       </td>
                       {role === "owner" && (
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-4 py-3.5 text-right">
                           {ex.status === "pending" ? (
                             <div className="inline-flex gap-1.5">
                               <button
                                 onClick={() => handleExpenseDecision(ex.id, "approved")}
-                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/30"
+                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700"
                               >
                                 <Check className="h-3 w-3" />
                                 Approve
                               </button>
                               <button
                                 onClick={() => handleExpenseDecision(ex.id, "rejected")}
-                                className="inline-flex items-center gap-1 rounded-lg bg-red-500/20 px-2.5 py-1 text-[11px] font-bold text-red-300 hover:bg-red-500/30"
+                                className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100"
                               >
                                 <Ban className="h-3 w-3" />
                                 Reject
                               </button>
                             </div>
                           ) : (
-                            <span className="text-emerald-100/40">—</span>
+                            <span className="text-slate-400">—</span>
                           )}
                         </td>
                       )}
@@ -653,44 +683,46 @@ export default function StaffDashboard({ role }: Props) {
         {/* FEEDBACK TAB */}
         {tab === "feedback" && (
           <section className="space-y-4 animate-fade-in">
-            <h2 className="text-xl font-bold text-white">Guest Feedback &amp; Requests</h2>
-            <div className="overflow-x-auto rounded-2xl border border-[#183a28] bg-[#0c1f15]/90">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                Guest Feedback &amp; Requests
+              </h2>
+              <p className="text-xs text-slate-500">
+                Reviews, requests, and comments submitted via the public portal.
+              </p>
+            </div>
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
               <table className="w-full min-w-[640px] text-left text-xs">
-                <thead className="border-b border-[#183a28] bg-[#07130d]/70 uppercase tracking-wide text-emerald-100/60">
+                <thead className="border-b border-slate-200 bg-slate-50 uppercase tracking-wide text-slate-500">
                   <tr>
-                    <th className="px-4 py-3">Room</th>
-                    <th className="px-4 py-3">Guest</th>
-                    <th className="px-4 py-3">Type</th>
-                    <th className="px-4 py-3">Rating</th>
-                    <th className="px-4 py-3">Message</th>
+                    <th className="px-4 py-3 font-semibold">Room</th>
+                    <th className="px-4 py-3 font-semibold">Guest</th>
+                    <th className="px-4 py-3 font-semibold">Type</th>
+                    <th className="px-4 py-3 font-semibold">Rating</th>
+                    <th className="px-4 py-3 font-semibold">Message</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#183a28]">
+                <tbody className="divide-y divide-slate-100">
                   {state.feedback.map((f) => (
-                    <tr key={f.id}>
-                      <td className="px-4 py-3 font-semibold text-white">{f.roomName}</td>
-                      <td className="px-4 py-3">
-                        <p className="font-semibold text-white">{f.guestName}</p>
-                        <p className="text-emerald-100/60">{f.phone}</p>
+                    <tr key={f.id} className="hover:bg-slate-50/70">
+                      <td className="px-4 py-3.5 font-semibold text-slate-900">
+                        {f.roomName}
                       </td>
-                      <td className="px-4 py-3 capitalize text-emerald-100/80">
+                      <td className="px-4 py-3.5">
+                        <p className="font-semibold text-slate-900">{f.guestName}</p>
+                        <p className="text-slate-500">{f.phone}</p>
+                      </td>
+                      <td className="px-4 py-3.5 capitalize text-slate-700">
                         {f.type}
                       </td>
-                      <td className="px-4 py-3 font-semibold text-amber-300">
-                        {f.rating ? `${f.rating}★` : "—"}
+                      <td className="px-4 py-3.5 font-semibold text-amber-600">
+                        {f.rating ? `${f.rating} ★` : "—"}
                       </td>
-                      <td className="px-4 py-3 text-emerald-100/80">
+                      <td className="px-4 py-3.5 text-slate-600">
                         {f.message || "—"}
                       </td>
                     </tr>
                   ))}
-                  {state.feedback.length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-emerald-100/50">
-                        No guest feedback yet.
-                      </td>
-                    </tr>
-                  )}
                 </tbody>
               </table>
             </div>
@@ -700,26 +732,26 @@ export default function StaffDashboard({ role }: Props) {
 
       {/* Check-In Modal */}
       {checkInRoom && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-[#183a28] bg-[#0c1f15] p-6 shadow-2xl animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl animate-fade-in">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">Check In Guest</h3>
+              <h3 className="text-base font-bold text-slate-900">Check In Guest</h3>
               <button
                 onClick={() => setCheckInRoom(null)}
-                className="rounded-lg p-1 text-emerald-100/60 hover:bg-white/5 hover:text-white"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="mt-3 rounded-xl border border-[#183a28] bg-[#07130d] p-3">
-              <p className="font-bold text-white">{checkInRoom.name}</p>
-              <p className="text-xs text-emerald-100/65">
+            <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <p className="font-bold text-slate-900">{checkInRoom.name}</p>
+              <p className="text-xs text-slate-600">
                 Room {checkInRoom.number} · {checkInRoom.category}
               </p>
             </div>
             <form onSubmit={handleConfirmCheckIn} className="mt-4 space-y-3.5">
               <div>
-                <label className="mb-1 block text-xs text-emerald-100/75">
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
                   Guest Full Name
                 </label>
                 <input
@@ -728,11 +760,11 @@ export default function StaffDashboard({ role }: Props) {
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
                   placeholder="Full name"
-                  className="w-full rounded-xl border border-[#183a28] bg-[#050f0a] px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-400"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-slate-900"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-emerald-100/75">
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
                   WhatsApp / Phone Number
                 </label>
                 <input
@@ -741,12 +773,12 @@ export default function StaffDashboard({ role }: Props) {
                   value={guestPhone}
                   onChange={(e) => setGuestPhone(e.target.value)}
                   placeholder="08012345678"
-                  className="w-full rounded-xl border border-[#183a28] bg-[#050f0a] px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-400"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-slate-900"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs text-emerald-100/75">
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
                     Number of Guests
                   </label>
                   <input
@@ -755,12 +787,12 @@ export default function StaffDashboard({ role }: Props) {
                     required
                     value={guestCount}
                     onChange={(e) => setGuestCount(e.target.value)}
-                    className="w-full rounded-xl border border-[#183a28] bg-[#050f0a] px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-400"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-emerald-100/75">
-                    Amount to Collect (₦)
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Amount (₦)
                   </label>
                   <input
                     type="number"
@@ -768,13 +800,13 @@ export default function StaffDashboard({ role }: Props) {
                     required
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="w-full rounded-xl border border-[#183a28] bg-[#050f0a] px-3.5 py-2.5 text-sm font-mono text-lime-400 outline-none focus:border-emerald-400"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm font-semibold text-slate-900 outline-none focus:border-slate-900"
                   />
                 </div>
               </div>
               <button
                 type="submit"
-                className="w-full rounded-xl bg-lime-500 px-4 py-3 text-sm font-bold text-emerald-950 transition hover:bg-lime-400"
+                className="w-full rounded-lg bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
               >
                 Confirm Check-In
               </button>
@@ -785,21 +817,24 @@ export default function StaffDashboard({ role }: Props) {
 
       {/* Check-Out Modal */}
       {checkOutBooking && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-[#183a28] bg-[#0c1f15] p-6 shadow-2xl animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl animate-fade-in">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">Check Out Guest</h3>
+              <h3 className="text-base font-bold text-slate-900">Check Out Guest</h3>
               <button
                 onClick={() => setCheckOutBooking(null)}
-                className="rounded-lg p-1 text-emerald-100/60 hover:bg-white/5 hover:text-white"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <p className="mt-3 text-sm text-emerald-100/80">
-              Checking out <strong className="text-white">{checkOutBooking.guestName}</strong>
+            <p className="mt-3 text-sm text-slate-700">
+              Checking out{" "}
+              <strong className="text-slate-900">
+                {checkOutBooking.guestName}
+              </strong>
               <br />
-              <span className="text-xs text-emerald-100/60">
+              <span className="text-xs text-slate-500">
                 {checkOutBooking.phone} · {checkOutBooking.roomName}
               </span>
             </p>
@@ -808,14 +843,14 @@ export default function StaffDashboard({ role }: Props) {
                 href={buildReceiptUrl(checkOutBooking, true)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#183a28] bg-[#07130d] px-4 py-3 text-xs font-semibold text-white transition hover:border-emerald-400"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
               >
-                <FileText className="h-4 w-4 text-emerald-400" />
+                <FileText className="h-4 w-4 text-emerald-600" />
                 Send Receipt + Thank You (WhatsApp)
               </a>
               <button
                 onClick={handleConfirmCheckOut}
-                className="w-full rounded-xl bg-lime-500 px-4 py-3 text-sm font-bold text-emerald-950 transition hover:bg-lime-400"
+                className="w-full rounded-lg bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
               >
                 Confirm Check-Out
               </button>
@@ -826,18 +861,25 @@ export default function StaffDashboard({ role }: Props) {
 
       {/* Digital Receipt Prompt after Check-In */}
       {receiptBooking && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-emerald-500/40 bg-[#0c1f15] p-6 shadow-2xl animate-fade-in">
-            <h3 className="text-lg font-bold text-white">Guest Checked In!</h3>
-            <p className="mt-2 text-sm text-emerald-100/80">
-              <strong className="text-white">{receiptBooking.guestName}</strong> is now
-              checked into <strong className="text-emerald-300">{receiptBooking.roomName}</strong>.
-              Send digital receipt via WhatsApp now?
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl animate-fade-in">
+            <h3 className="text-base font-bold text-slate-900">
+              Guest Checked In Successfully
+            </h3>
+            <p className="mt-2 text-sm text-slate-600">
+              <strong className="text-slate-900">
+                {receiptBooking.guestName}
+              </strong>{" "}
+              is now checked into{" "}
+              <strong className="text-slate-900">
+                {receiptBooking.roomName}
+              </strong>
+              . Send the digital receipt via WhatsApp now?
             </p>
             <div className="mt-5 flex gap-2.5">
               <button
                 onClick={() => setReceiptBooking(null)}
-                className="flex-1 rounded-xl border border-[#183a28] bg-[#07130d] px-4 py-2.5 text-xs font-semibold text-emerald-100 hover:text-white"
+                className="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Close
               </button>
@@ -846,9 +888,9 @@ export default function StaffDashboard({ role }: Props) {
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => setReceiptBooking(null)}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-lime-500 px-4 py-2.5 text-xs font-bold text-emerald-950 hover:bg-lime-400"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800"
               >
-                <MessageCircle className="h-3.5 w-3.5" />
+                <MessageCircle className="h-3.5 w-3.5 text-emerald-400" />
                 Send WhatsApp
               </a>
             </div>
